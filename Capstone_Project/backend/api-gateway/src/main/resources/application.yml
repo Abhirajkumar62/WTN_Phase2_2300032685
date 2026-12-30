@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: api-gateway
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+server:
+  port: 4000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
