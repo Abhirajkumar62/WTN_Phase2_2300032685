@@ -46,18 +46,51 @@ function Icon({ name, size = 19 }) {
     </svg>
   );
 }
+function LogoMark({ size = 46 }) {
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  const gradId = `athenaeum-grad-${uid}`;
+  const goldId = `athenaeum-gold-${uid}`;
+  return (
+    <svg className="logo-mark" width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="Athenaeum logo">
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#4f46e5" />
+          <stop offset=".55" stopColor="#9333ea" />
+          <stop offset="1" stopColor="#db2777" />
+        </linearGradient>
+        <linearGradient id={goldId} x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fde68a" />
+          <stop offset="1" stopColor="#f59e0b" />
+        </linearGradient>
+      </defs>
+      <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill={`url(#${gradId})`} />
+      <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="none" stroke="rgba(255,255,255,.35)" />
+      {/* Classical pediment — the roof of the Athenaeum, doubling as an open-book 'A' */}
+      <path d="M24 7.5 39 18.5H9Z" fill={`url(#${goldId})`} />
+      <circle cx="24" cy="14.6" r="1.9" fill="#312e81" />
+      {/* Columns */}
+      <rect x="12.4" y="21" width="3.4" height="9.5" rx="1" fill="#ffffff" />
+      <rect x="22.3" y="21" width="3.4" height="9.5" rx="1" fill="#ffffff" />
+      <rect x="32.2" y="21" width="3.4" height="9.5" rx="1" fill="#ffffff" />
+      {/* Open book base */}
+      <path d="M8.5 33.2c4.9-2.3 10.2-2.3 15.5 1 5.3-3.3 10.6-3.3 15.5-1v6.1c-4.9-2.3-10.2-2.3-15.5 1-5.3-3.3-10.6-3.3-15.5-1Z" fill={`url(#${goldId})`} />
+      <path d="M24 34.2v6.1" stroke="#92400e" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
 function Logo({ light }) {
   return (
     <span className={`logo ${light ? 'logo-light' : ''}`}>
-      <span className="logo-mark"><Icon name="book" size={20} /></span>
+      <LogoMark />
       <span className="logo-text">Athenaeum<small>University Digital Library</small></span>
     </span>
   );
 }
 const initials = (name) => (name || '?').split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const COVER_PALETTES = [
-  ['#1d2a4a', '#c9a24b'], ['#4a1f2b', '#e0b36a'], ['#173f35', '#d8c58a'], ['#3b2a5d', '#cdb4f0'],
-  ['#6b3410', '#f2c078'], ['#123c4c', '#8fd0d8'], ['#57281c', '#e8a87c'], ['#2c3e1f', '#b9d18b']
+  ['#4338ca', '#fbbf24'], ['#9d174d', '#fcd34d'], ['#047857', '#a7f3d0'], ['#7c3aed', '#f0abfc'],
+  ['#c2410c', '#fed7aa'], ['#0369a1', '#67e8f9'], ['#b91c1c', '#fca5a5'], ['#3f6212', '#bef264'],
+  ['#0f766e', '#5eead4'], ['#a21caf', '#f5d0fe'], ['#1d4ed8', '#93c5fd'], ['#92400e', '#fde68a']
 ];
 function coverPalette(book) {
   const key = String(book.category_name || book.title || '');
@@ -77,9 +110,11 @@ function BookCover({ book, small }) {
   );
 }
 function MemberCell({ name, sub }) {
+  let h = 0; const key = String(name || '');
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
   return (
     <span className="member-cell">
-      <span className="avatar avatar-xs">{initials(name)}</span>
+      <span className={`avatar avatar-xs avatar-tone-${h % 6}`}>{initials(name)}</span>
       <span><strong>{name || '—'}</strong>{sub ? <span className="cell-sub">{sub}</span> : null}</span>
     </span>
   );
@@ -667,7 +702,7 @@ function BooksPage({ user, notify, go }) {
           {books.map((book) => {
             const available = Number(book.available_copies ?? 0);
             return (
-              <article key={book.id} className="book-card">
+              <article key={book.id} className="book-card" style={{ '--cover-bg': coverPalette(book)[0], '--cover-accent': coverPalette(book)[1] }}>
                 <BookCover book={book} />
                 <div className="book-body">
                   <div className="book-title-row">
