@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,7 +34,9 @@ public class ProxyController {
             @Value("${ISSUE_SERVICE_URL:http://localhost:4004}") String issueUrl,
             @Value("${FINE_SERVICE_URL:http://localhost:4005}") String fineUrl,
             @Value("${RESERVATION_SERVICE_URL:http://localhost:4006}") String reservationUrl) {
-        this.restTemplate = new RestTemplate();
+        // JDK HttpClient factory: the default HttpURLConnection factory cannot send
+        // PATCH requests, which broke Approve/Reject/Cancel/Waive through the gateway.
+        this.restTemplate = new RestTemplate(new JdkClientHttpRequestFactory());
         // Never throw on 4xx/5xx: pass downstream status/body through to the client.
         this.restTemplate.setErrorHandler(new ResponseErrorHandler() {
             @Override public boolean hasError(ClientHttpResponse response) { return false; }
