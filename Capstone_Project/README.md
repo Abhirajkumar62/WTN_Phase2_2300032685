@@ -117,7 +117,7 @@ This starts MySQL, then AuthService (which creates the schema and seeds demo dat
 | Student | `student@library.com` | `Student@123` |
 | Faculty | `faculty@library.com` | `Faculty@123` |
 
-New students/faculty can also self-register from the **Register** page. Admin accounts are created only through seeding/admin management, never self-registration.
+New students, faculty and admin/librarian accounts can self-register from the **Register** page by choosing their role. The seeded admin above can manage the whole library (books, categories, issues, reservations, fines, members and reports).
 
 ## Project structure
 

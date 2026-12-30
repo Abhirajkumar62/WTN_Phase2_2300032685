@@ -196,6 +196,7 @@ function AuthScreens({ onAuthed, notify }) {
 
   const demoAccounts = [
     ['Librarian', 'Admin', 'admin@library.com', 'Admin@123'],
+    ['Admin', 'Admin / Librarian', 'admin@library.com', 'Admin@123'],
     ['Student', 'Student', 'student@library.com', 'Student@123'],
     ['Faculty', 'Faculty', 'faculty@library.com', 'Faculty@123']
   ];
@@ -352,6 +353,7 @@ function AuthScreens({ onAuthed, notify }) {
                 <select value={reg.role} onChange={(e) => setReg({ ...reg, role: e.target.value })}>
                   <option value="STUDENT">Student</option>
                   <option value="FACULTY">Faculty</option>
+                  <option value="ADMIN">Admin / Librarian (manage whole library)</option>
                 </select>
               </Field>
               <Field label="Email">
@@ -1295,6 +1297,7 @@ function UsersPage({ user, notify }) {
           <option value="">All roles</option>
           <option value="STUDENT">Students</option>
           <option value="FACULTY">Faculty</option>
+          <option value="ADMIN">Admins / Librarians</option>
           <option value="ADMIN">Admins</option>
         </select>
         <span className="muted">{items.length} member(s)</span>
@@ -1326,6 +1329,7 @@ function UsersPage({ user, notify }) {
                         }}>
                         <option value="STUDENT">STUDENT</option>
                         <option value="FACULTY">FACULTY</option>
+                        <option value="ADMIN">ADMIN</option>
                         <option value="ADMIN">ADMIN</option>
                       </select>
                     </td>

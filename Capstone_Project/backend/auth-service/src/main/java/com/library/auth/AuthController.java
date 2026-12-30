@@ -39,11 +39,8 @@ public class AuthController {
             try {
                 role = Role.valueOf(req.role().trim().toUpperCase());
             } catch (IllegalArgumentException e) {
-                throw ApiException.badRequest("Role must be STUDENT or FACULTY");
+                throw ApiException.badRequest("Role must be ADMIN, STUDENT or FACULTY");
             }
-        }
-        if (role == Role.ADMIN) {
-            throw ApiException.badRequest("Admin accounts cannot be self-registered");
         }
         String email = req.email().trim().toLowerCase();
         if (users.existsByEmailIgnoreCase(email)) {
