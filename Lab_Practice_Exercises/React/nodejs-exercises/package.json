@@ -1,0 +1,11 @@
+{
+  "name": "nodejs-exercises",
+  "version": "1.0.0",
+  "description": "Node.js lab exercises: HTTP server, modules, buffers, streams, fs",
+  "scripts": {
+    "start": "node server.js",
+    "modules": "node modules-demo.js",
+    "buffers": "node buffers-demo.js",
+    "streams": "node streams-fs-demo.js"
+  }
+}

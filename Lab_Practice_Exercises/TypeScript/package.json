@@ -1,0 +1,20 @@
+{
+    "description": "TypeScript lab practice exercises: fundamentals, arrays, functions, classes, inheritance, and interfaces",
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "typescript": "^5.7.0"
+    },
+    "keywords": [
+        "typescript",
+        "lab",
+        "exercises"
+    ],
+    "license": "ISC",
+    "main": "dist/index.js",
+    "name": "typescript-lab-practice-exercises",
+    "scripts": {
+        "build": "tsc",
+        "start": "node dist/index.js"
+    },
+    "version": "1.0.0"
+}

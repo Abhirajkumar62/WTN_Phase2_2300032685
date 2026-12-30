@@ -1,0 +1,279 @@
+{
+  "info": {
+    "name": "WTN Lab Backend - Microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Student Service (8081 / via Gateway 8080)",
+      "item": [
+        {
+          "name": "GET all students",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students"
+            }
+          }
+        },
+        {
+          "name": "GET student by id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students/1"
+            }
+          }
+        },
+        {
+          "name": "POST create student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentName\": \"Abhiraj Kumar\",\n  \"email\": \"abhiraj@example.com\",\n  \"department\": \"CSE\",\n  \"marks\": 92,\n  \"city\": \"Vijayawada\",\n  \"state\": \"Andhra Pradesh\",\n  \"pincode\": \"520001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT update student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students/1"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentName\": \"Abhiraj Kumar\",\n  \"email\": \"abhiraj@example.com\",\n  \"department\": \"CSE\",\n  \"marks\": 95,\n  \"city\": \"Vijayawada\",\n  \"state\": \"Andhra Pradesh\",\n  \"pincode\": \"520001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE student",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students/1"
+            }
+          }
+        },
+        {
+          "name": "GET by department",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students/department/CSE"
+            }
+          }
+        },
+        {
+          "name": "GET marks greater than",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students/marks/80"
+            }
+          }
+        },
+        {
+          "name": "GET paginated sorted",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students/page?page=0&size=2&sortBy=marks&direction=desc"
+            }
+          }
+        },
+        {
+          "name": "GET department stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students/stats/departments"
+            }
+          }
+        },
+        {
+          "name": "GET available courses (Feign+CB)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/students/1/available-courses"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Course Service (8082)",
+      "item": [
+        {
+          "name": "GET all courses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/courses"
+            }
+          }
+        },
+        {
+          "name": "POST create course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/courses"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Microservices\",\n  \"code\": \"CS401\",\n  \"credits\": 3,\n  \"department\": \"CSE\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Marks Service (8083)",
+      "item": [
+        {
+          "name": "GET all marks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/marks"
+            }
+          }
+        },
+        {
+          "name": "POST create marks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/marks"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 1,\n  \"subject\": \"Java\",\n  \"marks\": 92\n}"
+            }
+          }
+        },
+        {
+          "name": "GET student summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/marks/student/1/summary"
+            }
+          }
+        },
+        {
+          "name": "GET Kafka events received",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/marks/events"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

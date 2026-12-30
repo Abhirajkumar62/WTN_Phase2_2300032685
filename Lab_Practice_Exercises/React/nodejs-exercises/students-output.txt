@@ -1,0 +1,4 @@
+Roll | Name | Department | Marks
+2300032685 | Abhiraj Kumar | CSE | 92
+2300032686 | Priya Sharma | CSE | 88
+2300032688 | Sneha Reddy | IT | 95
