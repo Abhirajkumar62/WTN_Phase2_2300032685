@@ -4,6 +4,87 @@ import { Badge, EmptyState, ErrorBox, Field, Modal, Spinner, daysUntil, fmtDate,
 
 const isAdmin = (user) => user?.role === 'ADMIN';
 
+const LIBRARY_PHOTO = 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1800&q=80';
+const READING_PHOTO = 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1600&q=80';
+
+const ICON_PATHS = {
+  home: 'M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5',
+  book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
+  books: 'M5 3h3v18H5zM10 3h3v18h-3zM16.2 4.2l2.9.8-4.4 16.4-2.9-.8z',
+  refresh: 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6',
+  bookmark: 'M6 3h12v18l-6-4.5L6 21z',
+  wallet: 'M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2H6a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16.5 15h.01',
+  users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  chart: 'M3 3v18h18M8 17v-6M13 17V7M18 17v-9',
+  user: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.35-4.35',
+  check: 'M20 6 9 17l-5-5',
+  alert: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
+  clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6l4 2',
+  calendar: 'M5 5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M8 3v4M16 3v4',
+  tag: 'M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4ZM7 7h.01',
+  pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0ZM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  download: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
+  shield: 'M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z',
+  layers: 'm12 2 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 17l9 5 9-5',
+  receipt: 'M5 2h14v20l-2-1.5L15 22l-3-1.5L9 22l-2-1.5L5 22zM9 7h6M9 11h6',
+  graduation: 'M22 10 12 5 2 10l10 5 10-5ZM6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5M22 10v6',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  plus: 'M12 5v14M5 12h14',
+  edit: 'M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z',
+  trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6',
+  flame: 'M12 22c4.4 0 7-2.8 7-6.5 0-3-2-5.2-3.5-7C14 6.7 13 5 13 2c-3 2-5 4.8-5 8-1-.5-1.8-1.3-2.3-2.5C5 9.3 5 11 5 13c0 5 3 9 7 9Z',
+  spark: 'M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2Z'
+};
+function Icon({ name, size = 19 }) {
+  return (
+    <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICON_PATHS[name] || ICON_PATHS.book} />
+    </svg>
+  );
+}
+function Logo({ light }) {
+  return (
+    <span className={`logo ${light ? 'logo-light' : ''}`}>
+      <span className="logo-mark"><Icon name="book" size={20} /></span>
+      <span className="logo-text">Athenaeum<small>University Digital Library</small></span>
+    </span>
+  );
+}
+const initials = (name) => (name || '?').split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+const COVER_PALETTES = [
+  ['#1d2a4a', '#c9a24b'], ['#4a1f2b', '#e0b36a'], ['#173f35', '#d8c58a'], ['#3b2a5d', '#cdb4f0'],
+  ['#6b3410', '#f2c078'], ['#123c4c', '#8fd0d8'], ['#57281c', '#e8a87c'], ['#2c3e1f', '#b9d18b']
+];
+function coverPalette(book) {
+  const key = String(book.category_name || book.title || '');
+  let h = 0; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return COVER_PALETTES[h % COVER_PALETTES.length];
+}
+function BookCover({ book, small }) {
+  const [bg, accent] = coverPalette(book);
+  return (
+    <div className={`book-cover ${small ? 'book-cover-sm' : ''}`} style={{ '--cover-bg': bg, '--cover-accent': accent }} aria-hidden="true">
+      <span className="cover-rule" />
+      <span className="cover-category">{book.category_name || 'Library Collection'}</span>
+      <span className="cover-title">{book.title || book.book_title}</span>
+      <span className="cover-author">{book.author || ''}</span>
+      <span className="cover-foot">ATHENAEUM</span>
+    </div>
+  );
+}
+function MemberCell({ name, sub }) {
+  return (
+    <span className="member-cell">
+      <span className="avatar avatar-xs">{initials(name)}</span>
+      <span><strong>{name || '—'}</strong>{sub ? <span className="cell-sub">{sub}</span> : null}</span>
+    </span>
+  );
+}
+
 /* ---------------- Toast ---------------- */
 function useToasts() {
   const [toasts, setToasts] = useState([]);
@@ -20,7 +101,7 @@ function Toasts({ toasts }) {
   return (
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className={`toast toast-${t.type}`}>{t.type === 'error' ? '⚠️' : '✅'} {t.message}</div>
+        <div key={t.id} className={`toast toast-${t.type}`}><Icon name={t.type === 'error' ? 'alert' : 'check'} size={17} /> {t.message}</div>
       ))}
     </div>
   );
@@ -78,89 +159,134 @@ function AuthScreens({ onAuthed, notify }) {
     } finally { setBusy(false); }
   }
 
+  const demoAccounts = [
+    ['Librarian', 'Admin', 'admin@library.com', 'Admin@123'],
+    ['Student', 'Student', 'student@library.com', 'Student@123'],
+    ['Faculty', 'Faculty', 'faculty@library.com', 'Faculty@123']
+  ];
   const demoBox = (
     <div className="demo-box">
-      <strong>Demo accounts</strong>
-      <button type="button" className="demo-row" onClick={() => { setLogin({ email: 'admin@library.com', password: 'Admin@123' }); setMode('login'); }}>
-        <span>👑 Librarian / Admin</span><code>admin@library.com / Admin@123</code>
-      </button>
-      <button type="button" className="demo-row" onClick={() => { setLogin({ email: 'student@library.com', password: 'Student@123' }); setMode('login'); }}>
-        <span>🎓 Student</span><code>student@library.com / Student@123</code>
-      </button>
-      <span className="field-hint">Tap a row to fill the login form.</span>
+      <div className="demo-head"><strong>Demo access</strong><span>One tap fills the sign-in form</span></div>
+      <div className="demo-chips">
+        {demoAccounts.map(([label, role, email, password]) => (
+          <button key={email} type="button" className="demo-chip"
+            onClick={() => { setLogin({ email, password }); setMode('login'); }}>
+            <span className="avatar avatar-xs">{label[0]}</span>
+            <span><strong>{label}</strong><small>{email}</small></span>
+            <Icon name="arrow" size={15} />
+          </button>
+        ))}
+      </div>
     </div>
   );
 
   if (mode === 'landing') {
     return (
       <div className="landing">
-        <header className="landing-nav">
-          <div className="brand"><span className="brand-mark">📖</span> LibraManage</div>
-          <div className="row-gap">
-            <button className="btn btn-ghost" onClick={() => setMode('login')}>Log in</button>
-            <button className="btn btn-primary" onClick={() => setMode('register')}>Register</button>
-          </div>
-        </header>
-
-        <section className="hero">
+        <section className="landing-hero" style={{ backgroundImage: `url(${LIBRARY_PHOTO})` }}>
+          <div className="landing-hero-shade" />
+          <header className="landing-nav">
+            <Logo light />
+            <nav className="landing-links" aria-label="Library services">
+              <span>Catalogue</span><span>Reservations</span><span>Circulation</span><span>Reports</span>
+            </nav>
+            <div className="row-gap">
+              <button className="btn btn-glass" onClick={() => setMode('login')}>Sign in</button>
+              <button className="btn btn-gold" onClick={() => setMode('register')}>Get a library account</button>
+            </div>
+          </header>
           <div className="hero-copy">
-            <span className="eyebrow">Digital Library Management Platform</span>
-            <h1>Search, reserve, borrow and return books — without the queue at the desk.</h1>
+            <span className="eyebrow eyebrow-light"><Icon name="spark" size={14} /> The university library, online</span>
+            <h1>Every book on the shelf,<br /><em>within reach.</em></h1>
             <p>
-              Students and faculty can check live availability, reserve a title and track due dates and fines.
-              Librarians manage the catalogue, issues, returns, reservations and reports from one dashboard.
+              Search the catalogue, see live availability, reserve a title and collect it from the desk.
+              Students, faculty and librarians share one circulation system — issues, due dates,
+              renewals and fines included.
             </p>
             <div className="row-gap">
-              <button className="btn btn-primary btn-lg" onClick={() => setMode('register')}>Create student account</button>
-              <button className="btn btn-outline btn-lg" onClick={() => setMode('login')}>I already have an account</button>
+              <button className="btn btn-gold btn-lg" onClick={() => setMode('register')}>Create student account <Icon name="arrow" size={17} /></button>
+              <button className="btn btn-glass btn-lg" onClick={() => setMode('login')}>I already have an account</button>
             </div>
-            {demoBox}
-          </div>
-          <div className="hero-card" aria-hidden="true">
-            <div className="hero-book hero-book-a">Java Programming</div>
-            <div className="hero-book hero-book-b">Data Structures</div>
-            <div className="hero-book hero-book-c">Operating Systems</div>
-            <div className="hero-stat"><strong>Live availability</strong><span>Copies, shelf location &amp; due dates</span></div>
+            <dl className="hero-stats">
+              <div><dt>14 / 30 days</dt><dd>Student / faculty loan period</dd></div>
+              <div><dt>₹10 per day</dt><dd>Automatic overdue fine</dd></div>
+              <div><dt>6 services</dt><dd>Auth · Books · Issues · Fines · Reservations · Users</dd></div>
+              <div><dt>Live</dt><dd>Copies &amp; shelf availability</dd></div>
+            </dl>
           </div>
         </section>
 
-        <section className="feature-grid">
-          {[
-            ['🔎', 'Book Search & Availability', 'Search by title, author or ISBN, filter by category and see exactly how many copies are on the shelf.'],
-            ['📌', 'Reservations', 'Reserve an available or in-demand book, get librarian approval, then collect it from the desk.'],
-            ['🔁', 'Issue, Renew & Return', 'Clear issue and due dates, one-tap renewal, and returns recorded instantly by the librarian.'],
-            ['💸', 'Due Dates & Fines', 'Overdue fines are calculated automatically in ₹ — pay or get them waived, with full history.'],
-            ['👥', 'Student, Faculty & Admin', 'Role-based access: members manage their own books, librarians manage everything.'],
-            ['📊', 'Library Reports', 'Overdue lists, most-popular titles and collection summaries, exportable to CSV.']
-          ].map(([icon, title, text]) => (
-            <article key={title} className="feature-card">
-              <div className="feature-icon">{icon}</div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
-          ))}
-        </section>
+        <section className="landing-body">
+          <div className="section-head">
+            <span className="eyebrow">Library services</span>
+            <h2>One system for the whole reading room</h2>
+            <p>Everything a real circulation desk does — without the queue.</p>
+          </div>
+          <div className="feature-grid">
+            {[
+              ['search', 'Catalogue & availability', 'Search by title, author or ISBN, filter by category and see exactly how many copies are on the shelf.'],
+              ['bookmark', 'Reservations', 'Reserve an available or in-demand book, get librarian approval, then collect it from the desk.'],
+              ['refresh', 'Issue, renew & return', 'Clear issue and due dates, one-tap renewal, and returns recorded instantly by the librarian.'],
+              ['receipt', 'Due dates & fines', 'Overdue fines are calculated automatically in ₹ — pay or get them waived, with full history.'],
+              ['users', 'Student, faculty & admin', 'Role-based access: members manage their own books, librarians manage everything.'],
+              ['chart', 'Reports & insights', 'Overdue lists, most-popular titles and collection summaries, exportable to CSV.']
+            ].map(([icon, title, text]) => (
+              <article key={title} className="feature-card">
+                <div className="feature-icon"><Icon name={icon} size={21} /></div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
 
-        <section className="flow-card">
-          <h2>How borrowing works</h2>
-          <ol className="flow-steps">
-            <li><strong>Search</strong><span>Find a Java programming book in the catalogue.</span></li>
-            <li><strong>Reserve</strong><span>Tap Reserve — the librarian approves your request.</span></li>
-            <li><strong>Collect</strong><span>Pick it up at the desk; it is issued to your account.</span></li>
-            <li><strong>Read &amp; renew</strong><span>Track the due date, renew if you need more time.</span></li>
-            <li><strong>Return</strong><span>Return before the due date and the fine stays ₹0.</span></li>
-          </ol>
+          <section className="flow-card">
+            <div className="flow-photo" style={{ backgroundImage: `url(${READING_PHOTO})` }} aria-hidden="true" />
+            <div className="flow-main">
+              <span className="eyebrow">How borrowing works</span>
+              <h2>From search to shelf in five steps</h2>
+              <ol className="flow-steps">
+                <li><strong>Search</strong><span>Find a Java programming book in the catalogue.</span></li>
+                <li><strong>Reserve</strong><span>Tap Reserve — the librarian approves your request.</span></li>
+                <li><strong>Collect</strong><span>Pick it up at the desk; it is issued to your account.</span></li>
+                <li><strong>Read &amp; renew</strong><span>Track the due date, renew if you need more time.</span></li>
+                <li><strong>Return</strong><span>Return before the due date and the fine stays ₹0.</span></li>
+              </ol>
+              {demoBox}
+            </div>
+          </section>
         </section>
-        <footer className="landing-foot">Capstone Project · Auth · Users · Books · Issues · Fines · Reservations · Reports</footer>
+        <footer className="landing-foot">
+          <Logo />
+          <span>Digital Library Management Platform · Spring Boot microservices · MySQL · React</span>
+        </footer>
       </div>
     );
   }
 
   return (
-    <div className="auth-wrap">
-      <button className="btn btn-ghost" onClick={() => { setMode('landing'); setError(''); }}>← Back to home</button>
+    <div className="auth-split">
+      <aside className="auth-visual" style={{ backgroundImage: `url(${LIBRARY_PHOTO})` }}>
+        <div className="auth-visual-shade" />
+        <button className="auth-home" onClick={() => { setMode('landing'); setError(''); }}><Logo light /></button>
+        <div className="auth-visual-copy">
+          <span className="eyebrow eyebrow-light">Members' entrance</span>
+          <h2>Your next book is<br /><em>already on hold.</em></h2>
+          <p>Reserve online, collect at the desk, and never lose track of a due date again.</p>
+          <ul className="auth-points">
+            <li><Icon name="check" size={16} /> Live copy &amp; shelf availability</li>
+            <li><Icon name="check" size={16} /> Due-date and overdue alerts</li>
+            <li><Icon name="check" size={16} /> Fines calculated automatically</li>
+          </ul>
+        </div>
+        <p className="auth-visual-foot">Athenaeum · University Digital Library</p>
+      </aside>
+      <div className="auth-panel">
+      <button className="btn btn-ghost auth-back" onClick={() => { setMode('landing'); setError(''); }}>← Back to home</button>
       <div className="auth-card">
-        <div className="brand brand-center"><span className="brand-mark">📖</span> LibraManage</div>
+        <h2 className="auth-title">{mode === 'login' ? 'Welcome back' : 'Join the library'}</h2>
+        <p className="auth-sub">{mode === 'login'
+          ? 'Sign in to manage your borrowed books, reservations and fines.'
+          : 'Register as a student or faculty member in under a minute.'}</p>
         <div className="tabs" role="tablist">
           <button className={mode === 'login' ? 'tab active' : 'tab'} onClick={() => { setMode('login'); setError(''); }}>Log in</button>
           <button className={mode === 'register' ? 'tab active' : 'tab'} onClick={() => { setMode('register'); setError(''); }}>Register</button>
@@ -177,7 +303,7 @@ function AuthScreens({ onAuthed, notify }) {
               <input type="password" required autoComplete="current-password" placeholder="Your password"
                 value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} />
             </Field>
-            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
+            <button className="btn btn-primary btn-block btn-lg" disabled={busy}>{busy ? 'Signing in…' : 'Sign in to Athenaeum'}</button>
             {demoBox}
           </form>
         ) : (
@@ -214,10 +340,11 @@ function AuthScreens({ onAuthed, notify }) {
                   onChange={(e) => setReg({ ...reg, member_id: e.target.value })} />
               </Field>
             </div>
-            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
+            <button className="btn btn-primary btn-block btn-lg" disabled={busy}>{busy ? 'Creating account…' : 'Create my account'}</button>
             <p className="field-hint">Librarian (admin) accounts are created by the library — use the demo admin login to explore admin features.</p>
           </form>
         )}
+      </div>
       </div>
     </div>
   );
@@ -268,50 +395,58 @@ function DashboardPage({ user, notify, go }) {
   });
 
   const cards = [
-    ['📚', 'Total books', pick(src, ['total_books', 'totalBooks', 'books', 'book_count'], '—')],
-    ['✅', 'Available copies', pick(src, ['available_copies', 'availableCopies', 'available_books', 'availableBooks'], '—')],
-    ['🔁', isAdmin(user) ? 'Books currently issued' : 'My active issues',
-      pick(src, ['issued_books', 'issuedBooks', 'active_issues', 'activeIssues', 'currently_issued'], activeIssues.length)],
-    ['⏰', 'Overdue', pick(src, ['overdue_books', 'overdueBooks', 'overdue_count', 'overdueCount', 'overdue'], overdue.length)],
-    ['📌', 'Pending reservations', pick(src, ['pending_reservations', 'pendingReservations', 'reservations'], '—')],
-    ['💸', isAdmin(user) ? 'Unpaid fines' : 'My unpaid fines',
-      (() => { const v = pick(src, ['unpaid_fines', 'unpaidFines', 'total_unpaid_fine', 'unpaid_fine_amount', 'total_fines'], null); return v === null ? '—' : fmtMoney(v); })()]
+    ['books', 'Total titles', pick(src, ['total_books', 'totalBooks', 'books', 'book_count'], '—'), 'In the catalogue'],
+    ['check', 'Available copies', pick(src, ['available_copies', 'availableCopies', 'available_books', 'availableBooks'], '—'), 'On the shelf now'],
+    ['refresh', isAdmin(user) ? 'Books currently issued' : 'My active issues',
+      pick(src, ['issued_books', 'issuedBooks', 'active_issues', 'activeIssues', 'currently_issued'], activeIssues.length), 'In circulation'],
+    ['clock', 'Overdue', pick(src, ['overdue_books', 'overdueBooks', 'overdue_count', 'overdueCount', 'overdue'], overdue.length), 'Past due date'],
+    ['bookmark', 'Pending reservations', pick(src, ['pending_reservations', 'pendingReservations', 'reservations'], '—'), 'Awaiting approval'],
+    ['wallet', isAdmin(user) ? 'Unpaid fines' : 'My unpaid fines',
+      (() => { const v = pick(src, ['unpaid_fines', 'unpaidFines', 'total_unpaid_fine', 'unpaid_fine_amount', 'total_fines'], null); return v === null ? '—' : fmtMoney(v); })(), '₹10 per overdue day']
   ];
   if (isAdmin(user)) {
-    cards.splice(1, 0, ['👥', 'Registered members', pick(src, ['total_users', 'totalUsers', 'users', 'member_count'], '—')]);
+    cards.splice(1, 0, ['users', 'Registered members', pick(src, ['total_users', 'totalUsers', 'users', 'member_count'], '—'), 'Students, faculty & staff']);
   }
+  const maxPopular = Math.max(1, ...state.popular.map((b) => Number(pick(b, ['issue_count', 'times_issued', 'borrow_count', 'count', 'total_issues'], 0)) || 0));
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>{isAdmin(user) ? 'Librarian dashboard' : `Hello, ${user.name.split(' ')[0]} 👋`}</h1>
+      <section className="dash-hero" style={{ backgroundImage: `url(${READING_PHOTO})` }}>
+        <div className="dash-hero-shade" />
+        <div className="dash-hero-copy">
+          <span className="eyebrow eyebrow-light">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+          <h1>{isAdmin(user) ? 'Librarian dashboard' : `Good to see you, ${user.name.split(' ')[0]}.`}</h1>
           <p>{isAdmin(user)
-            ? 'Catalogue, circulation, reservations and fines at a glance.'
+            ? 'Catalogue, circulation, reservations and fines — the whole desk at a glance.'
             : 'Your borrowed books, due dates and reservations at a glance.'}</p>
+          <div className="row-gap">
+            <button className="btn btn-gold" onClick={() => go('books')}><Icon name="search" size={16} /> Search the catalogue</button>
+            <button className="btn btn-glass" onClick={load}><Icon name="refresh" size={16} /> Refresh</button>
+          </div>
         </div>
-        <div className="row-gap">
-          <button className="btn btn-outline" onClick={load}>↻ Refresh</button>
-          <button className="btn btn-primary" onClick={() => go('books')}>🔎 Search books</button>
+        <div className="dash-hero-card">
+          <span>{isAdmin(user) ? 'In circulation' : 'Books with you'}</span>
+          <strong>{activeIssues.length}</strong>
+          <small>{overdue.length > 0 ? `${overdue.length} overdue — action needed` : dueSoon.length > 0 ? `${dueSoon.length} due within 3 days` : 'Everything is on schedule'}</small>
         </div>
-      </div>
+      </section>
 
       {state.errors.length > 0 && (
         <div className="alert alert-warn">Some sections could not be loaded: {state.errors.join(' ')}</div>
       )}
 
       <div className="stat-grid">
-        {cards.map(([icon, label, value]) => (
+        {cards.map(([icon, label, value, sub]) => (
           <div key={label} className="stat-card">
-            <span className="stat-icon">{icon}</span>
-            <div><strong>{value}</strong><span>{label}</span></div>
+            <span className="stat-icon"><Icon name={icon} size={20} /></span>
+            <div><strong>{value}</strong><span>{label}</span><small>{sub}</small></div>
           </div>
         ))}
       </div>
 
       {(overdue.length > 0 || dueSoon.length > 0) && (
         <section className="panel alert-panel">
-          <h2>⚠️ Needs attention</h2>
+          <h2 className="panel-title-icon"><Icon name="alert" size={19} /> Needs attention</h2>
           {overdue.map((i) => (
             <div key={`o-${i.id}`} className="alert-row danger">
               <span><strong>{i.book_title}</strong>{isAdmin(user) && i.user_name ? ` — ${i.user_name}` : ''} was due {fmtDate(i.due_date)} ({Math.abs(daysUntil(i.due_date) || 0)} day(s) overdue)</span>
@@ -332,12 +467,13 @@ function DashboardPage({ user, notify, go }) {
           <div className="panel-head"><h2>{isAdmin(user) ? 'Recent active issues' : 'My current books'}</h2>
             <button className="btn btn-ghost btn-sm" onClick={() => go('issues')}>See all →</button></div>
           {activeIssues.length === 0
-            ? <EmptyState icon="📭" title="No books currently issued" hint={isAdmin(user) ? 'Issue a book from the Issues page.' : 'Search the catalogue and reserve your first book.'}
+            ? <EmptyState icon="book" title="No books currently issued" hint={isAdmin(user) ? 'Issue a book from the Issues page.' : 'Search the catalogue and reserve your first book.'}
                 action={<button className="btn btn-primary btn-sm" onClick={() => go('books')}>Browse books</button>} />
             : (
               <ul className="mini-list">
                 {activeIssues.slice(0, 6).map((i) => (
                   <li key={i.id}>
+                    <BookCover book={i} small />
                     <div><strong>{i.book_title}</strong><span>{i.author || ''}{isAdmin(user) && i.user_name ? ` · ${i.user_name}` : ''}</span></div>
                     <div className="mini-meta"><Badge value={i.status} /><span>Due {fmtDate(i.due_date)}</span></div>
                   </li>
@@ -347,19 +483,26 @@ function DashboardPage({ user, notify, go }) {
         </section>
 
         <section className="panel">
-          <div className="panel-head"><h2>🔥 Popular in the library</h2>
+          <div className="panel-head"><h2 className="panel-title-icon"><Icon name="flame" size={19} /> Popular in the library</h2>
             <button className="btn btn-ghost btn-sm" onClick={() => go('books')}>Catalogue →</button></div>
           {state.popular.length === 0
-            ? <EmptyState icon="🌱" title="No borrowing trends yet" hint="Popular titles will appear here once books start circulating." />
+            ? <EmptyState icon="chart" title="No borrowing trends yet" hint="Popular titles will appear here once books start circulating." />
             : (
-              <ol className="mini-list ranked">
-                {state.popular.slice(0, 6).map((b, idx) => (
-                  <li key={b.id || b.book_id || idx}>
-                    <span className="rank">{idx + 1}</span>
-                    <div><strong>{b.title || b.book_title}</strong><span>{b.author || ''}</span></div>
-                    <span className="muted">{pick(b, ['issue_count', 'times_issued', 'borrow_count', 'count', 'total_issues'], '')} {pick(b, ['issue_count', 'times_issued', 'borrow_count', 'count', 'total_issues'], '') !== '' ? 'issues' : ''}</span>
-                  </li>
-                ))}
+              <ol className="popular-list">
+                {state.popular.slice(0, 5).map((b, idx) => {
+                  const count = Number(pick(b, ['issue_count', 'times_issued', 'borrow_count', 'count', 'total_issues'], 0)) || 0;
+                  return (
+                    <li key={b.id || b.book_id || idx}>
+                      <BookCover book={b} small />
+                      <div className="popular-meta">
+                        <strong>{b.title || b.book_title}</strong>
+                        <span>{b.author || ''}</span>
+                        <span className="bar"><span style={{ width: `${Math.round((count / maxPopular) * 100)}%` }} /></span>
+                      </div>
+                      <span className="popular-count">{count}<small>issues</small></span>
+                    </li>
+                  );
+                })}
               </ol>
             )}
         </section>
@@ -368,12 +511,12 @@ function DashboardPage({ user, notify, go }) {
       <section className="panel">
         <h2>Quick actions</h2>
         <div className="quick-grid">
-          <button onClick={() => go('books')}>🔎<span>Search &amp; reserve a book</span></button>
-          <button onClick={() => go('issues')}>🔁<span>{isAdmin(user) ? 'Issue / return books' : 'My books & renewals'}</span></button>
-          <button onClick={() => go('reservations')}>📌<span>{isAdmin(user) ? 'Approve reservations' : 'My reservations'}</span></button>
-          <button onClick={() => go('fines')}>💸<span>{isAdmin(user) ? 'Fines & waivers' : 'My fines'}</span></button>
-          {isAdmin(user) && <button onClick={() => go('users')}>👥<span>Manage members</span></button>}
-          {isAdmin(user) && <button onClick={() => go('reports')}>📊<span>Reports &amp; CSV export</span></button>}
+          <button onClick={() => go('books')}><Icon name="search" size={21} /><span>Search &amp; reserve a book</span><small>Live shelf availability</small></button>
+          <button onClick={() => go('issues')}><Icon name="refresh" size={21} /><span>{isAdmin(user) ? 'Issue / return books' : 'My books & renewals'}</span><small>Due dates &amp; renewals</small></button>
+          <button onClick={() => go('reservations')}><Icon name="bookmark" size={21} /><span>{isAdmin(user) ? 'Approve reservations' : 'My reservations'}</span><small>Pickup &amp; approvals</small></button>
+          <button onClick={() => go('fines')}><Icon name="wallet" size={21} /><span>{isAdmin(user) ? 'Fines & waivers' : 'My fines'}</span><small>₹10 per overdue day</small></button>
+          {isAdmin(user) && <button onClick={() => go('users')}><Icon name="users" size={21} /><span>Manage members</span><small>Roles &amp; access</small></button>}
+          {isAdmin(user) && <button onClick={() => go('reports')}><Icon name="chart" size={21} /><span>Reports &amp; CSV export</span><small>Overdue &amp; popular</small></button>}
         </div>
       </section>
     </div>
@@ -494,14 +637,14 @@ function BooksPage({ user, notify, go }) {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>📚 Book catalogue</h1>
+          <span className="eyebrow">Catalogue</span><h1>The collection</h1>
           <p>{admin ? 'Manage titles, copies and categories.' : 'Search for a book (try “Java”), check availability and reserve it.'}</p>
         </div>
-        {admin && <button className="btn btn-primary" onClick={() => setBookModal({ mode: 'add', form: { ...emptyBook } })}>＋ Add book</button>}
+        {admin && <button className="btn btn-primary" onClick={() => setBookModal({ mode: 'add', form: { ...emptyBook } })}><Icon name="plus" size={16} /> Add book</button>}
       </div>
 
       <div className="toolbar">
-        <input className="search-input" placeholder="🔎 Search title, author or ISBN…" value={search}
+        <input className="search-input" placeholder="Search title, author or ISBN…" value={search}
           onChange={(e) => setSearch(e.target.value)} aria-label="Search books" />
         <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Filter by category">
           <option value="">All categories</option>
@@ -516,7 +659,7 @@ function BooksPage({ user, notify, go }) {
 
       <ErrorBox message={error} onRetry={loadBooks} />
       {loading ? <Spinner label="Loading books…" /> : books.length === 0 ? (
-        <EmptyState icon="🔍" title="No books match your search"
+        <EmptyState icon="search" title="No books match your search"
           hint={search ? `Nothing found for “${search}”. Try a shorter title or clear the filters.` : 'The catalogue is empty right now.'}
           action={<button className="btn btn-outline btn-sm" onClick={() => { setSearch(''); setCategoryId(''); setAvailableOnly(false); }}>Clear filters</button>} />
       ) : (
@@ -525,36 +668,39 @@ function BooksPage({ user, notify, go }) {
             const available = Number(book.available_copies ?? 0);
             return (
               <article key={book.id} className="book-card">
-                <div className="book-spine" aria-hidden="true">{(book.title || '?').slice(0, 1)}</div>
+                <BookCover book={book} />
                 <div className="book-body">
                   <div className="book-title-row">
                     <h3>{book.title}</h3>
                     <span className={`badge ${available > 0 ? 'badge-green' : 'badge-red'}`}>
-                      {available > 0 ? `${available} available` : 'All issued'}
+                      <span className="badge-dot" />{available > 0 ? `${available} available` : 'All issued'}
                     </span>
                   </div>
                   <p className="book-author">by {book.author}</p>
                   <div className="book-meta">
-                    {book.category_name && <span>🏷️ {book.category_name}</span>}
+                    {book.category_name && <span className="meta-chip">{book.category_name}</span>}
                     {book.isbn && <span>ISBN {book.isbn}</span>}
                     {book.publisher && <span>{book.publisher}{book.published_year ? ` · ${book.published_year}` : ''}</span>}
-                    {book.shelf_location && <span>📍 Shelf {book.shelf_location}</span>}
-                    <span>{available} / {book.total_copies ?? '—'} copies on shelf</span>
+                    {book.shelf_location && <span className="meta-loc"><Icon name="pin" size={13} /> Shelf {book.shelf_location}</span>}
+                  </div>
+                  <div className="copies-row">
+                    <span>{available} of {book.total_copies ?? '—'} copies on shelf</span>
+                    <span className="bar copies-bar"><span style={{ width: `${book.total_copies ? Math.min(100, Math.round((available / Number(book.total_copies)) * 100)) : 0}%` }} /></span>
                   </div>
                   {book.description && <p className="book-desc">{book.description}</p>}
                   <div className="card-actions">
                     {!admin && (
                       <button className="btn btn-primary btn-sm" disabled={busyId === book.id}
                         onClick={() => reserve(book)}>
-                        {busyId === book.id ? 'Reserving…' : available > 0 ? '📌 Reserve this book' : '📌 Reserve (join queue)'}
+                        {busyId === book.id ? 'Reserving…' : available > 0 ? 'Reserve this book' : 'Reserve (join queue)'}
                       </button>
                     )}
                     {admin && (
                       <>
                         <button className="btn btn-outline btn-sm"
-                          onClick={() => setBookModal({ mode: 'edit', form: { ...emptyBook, ...book, category_id: book.category_id ?? '' } })}>✏️ Edit</button>
+                          onClick={() => setBookModal({ mode: 'edit', form: { ...emptyBook, ...book, category_id: book.category_id ?? '' } })}><Icon name="edit" size={14} /> Edit</button>
                         <button className="btn btn-danger-ghost btn-sm" disabled={busyId === book.id}
-                          onClick={() => deleteBook(book)}>🗑️ Delete</button>
+                          onClick={() => deleteBook(book)}><Icon name="trash" size={14} /> Delete</button>
                       </>
                     )}
                   </div>
@@ -567,14 +713,14 @@ function BooksPage({ user, notify, go }) {
 
       {admin && (
         <section className="panel">
-          <div className="panel-head"><h2>🏷️ Categories</h2><span className="muted">{categories.length} categor{categories.length === 1 ? 'y' : 'ies'}</span></div>
+          <div className="panel-head"><h2 className="panel-title-icon"><Icon name="tag" size={19} /> Categories</h2><span className="muted">{categories.length} categor{categories.length === 1 ? 'y' : 'ies'}</span></div>
           <form className="inline-form" onSubmit={saveCategory}>
             <input required placeholder="Category name (e.g. Programming)" value={catForm.name}
               onChange={(e) => setCatForm({ ...catForm, name: e.target.value })} />
             <input placeholder="Description (optional)" value={catForm.description}
               onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} />
             <button className="btn btn-primary" disabled={busyId === 'cat-form'}>
-              {catForm.id ? 'Save category' : '＋ Add category'}
+              {catForm.id ? 'Save category' : 'Add category'}
             </button>
             {catForm.id && (
               <button type="button" className="btn btn-ghost"
@@ -588,7 +734,7 @@ function BooksPage({ user, notify, go }) {
                 {categories.map((c) => (
                   <span key={c.id} className="chip">
                     {c.name}{c.book_count !== undefined ? ` (${c.book_count})` : ''}
-                    <button aria-label={`Edit ${c.name}`} onClick={() => setCatForm({ id: c.id, name: c.name, description: c.description || '' })}>✏️</button>
+                    <button aria-label={`Edit ${c.name}`} onClick={() => setCatForm({ id: c.id, name: c.name, description: c.description || '' })}><Icon name="edit" size={13} /></button>
                     <button aria-label={`Delete ${c.name}`} onClick={() => deleteCategory(c)}>✕</button>
                   </span>
                 ))}
@@ -692,7 +838,7 @@ function IssuesPage({ user, notify, go }) {
       if (action === 'return') {
         notify(fine !== null && Number(fine) > 0
           ? `Returned. Overdue fine of ${fmtMoney(fine)} has been recorded.`
-          : 'Returned on time — fine ₹0. 🎉');
+          : 'Returned on time — fine ₹0.');
       } else {
         notify('Renewed successfully. Check the new due date below.');
       }
@@ -705,15 +851,15 @@ function IssuesPage({ user, notify, go }) {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>🔁 {admin ? 'Issue & return management' : 'My books'}</h1>
+          <span className="eyebrow">Circulation</span><h1>{admin ? 'Issues & returns' : 'My books'}</h1>
           <p>{admin ? 'Issue books at the desk, record returns and monitor overdue items.' : 'Books you have borrowed, their due dates and renewal options.'}</p>
         </div>
-        <button className="btn btn-outline" onClick={load}>↻ Refresh</button>
+        <button className="btn btn-outline" onClick={load}>Refresh</button>
       </div>
 
       {admin && (
         <section className="panel highlight-panel">
-          <h2>📤 Issue a book</h2>
+          <h2 className="panel-title-icon"><Icon name="arrow" size={19} /> Issue a book</h2>
           <p className="muted">Pick a member and an available title. For reserved books, use <strong>Collect</strong> on the Reservations page instead.</p>
           <form className="inline-form" onSubmit={issueBook}>
             <select required value={issueForm.user_id} onChange={(e) => setIssueForm({ ...issueForm, user_id: e.target.value })} aria-label="Select member">
@@ -731,7 +877,7 @@ function IssuesPage({ user, notify, go }) {
       )}
 
       <div className="toolbar">
-        <input className="search-input" placeholder="🔎 Search by book or member…" value={search}
+        <input className="search-input" placeholder="Search by book or member…" value={search}
           onChange={(e) => setSearch(e.target.value)} aria-label="Search issues" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
           <option value="">All statuses</option>
@@ -744,7 +890,7 @@ function IssuesPage({ user, notify, go }) {
 
       <ErrorBox message={error} onRetry={load} />
       {loading ? <Spinner label="Loading issues…" /> : issues.length === 0 ? (
-        <EmptyState icon="📭" title={admin ? 'No issue records found' : 'You have not borrowed any books yet'}
+        <EmptyState icon="book" title={admin ? 'No issue records found' : 'You have not borrowed any books yet'}
           hint={admin ? 'Try a different search, or issue a book using the form above.' : 'Reserve a book from the catalogue, collect it from the desk, and it will appear here with its due date.'}
           action={!admin && <button className="btn btn-primary btn-sm" onClick={() => go('books')}>Search books</button>} />
       ) : (
@@ -765,10 +911,12 @@ function IssuesPage({ user, notify, go }) {
                 return (
                   <tr key={issue.id}>
                     <td>
-                      <strong>{issue.book_title}</strong>
-                      <span className="cell-sub">{issue.author || ''}{issue.renewed_count ? ` · renewed ${issue.renewed_count}×` : ''}</span>
+                      <span className="member-cell"><BookCover book={issue} small />
+                        <span><strong>{issue.book_title}</strong>
+                        <span className="cell-sub">{issue.author || ''}{issue.renewed_count ? ` · renewed ${issue.renewed_count}×` : ''}</span></span>
+                      </span>
                     </td>
-                    {admin && <td>{issue.user_name || '—'}<span className="cell-sub">{issue.user_email || ''}</span></td>}
+                    {admin && <td><MemberCell name={issue.user_name} sub={issue.user_email} /></td>}
                     <td>{fmtDate(issue.issue_date)}</td>
                     <td>
                       {fmtDate(issue.due_date)}
@@ -785,15 +933,15 @@ function IssuesPage({ user, notify, go }) {
                       <div className="row-gap">
                         {active && !admin && (
                           <button className="btn btn-outline btn-sm" disabled={busyId === issue.id} onClick={() => act(issue, 'renew')}>
-                            {busyId === issue.id ? '…' : '↻ Renew'}
+                            {busyId === issue.id ? '…' : 'Renew'}
                           </button>
                         )}
                         {active && admin && (
                           <>
                             <button className="btn btn-primary btn-sm" disabled={busyId === issue.id} onClick={() => act(issue, 'return')}>
-                              {busyId === issue.id ? '…' : '↩ Return'}
+                              {busyId === issue.id ? '…' : 'Record return'}
                             </button>
-                            <button className="btn btn-outline btn-sm" disabled={busyId === issue.id} onClick={() => act(issue, 'renew')}>↻ Renew</button>
+                            <button className="btn btn-outline btn-sm" disabled={busyId === issue.id} onClick={() => act(issue, 'renew')}>Renew</button>
                           </>
                         )}
                         {!active && <span className="muted">—</span>}
@@ -854,12 +1002,12 @@ function ReservationsPage({ user, notify, go }) {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>📌 {admin ? 'Reservation requests' : 'My reservations'}</h1>
+          <span className="eyebrow">Reservations</span><h1>{admin ? 'Reservation requests' : 'My reservations'}</h1>
           <p>{admin
             ? 'Approve requests, then use Collect when the student picks the book up — that issues it to them.'
             : 'Reserve a book in the catalogue, wait for librarian approval, then collect it from the desk before the pickup deadline.'}</p>
         </div>
-        <button className="btn btn-outline" onClick={load}>↻ Refresh</button>
+        <button className="btn btn-outline" onClick={load}>Refresh</button>
       </div>
 
       {!admin && (
@@ -883,7 +1031,7 @@ function ReservationsPage({ user, notify, go }) {
 
       <ErrorBox message={error} onRetry={load} />
       {loading ? <Spinner label="Loading reservations…" /> : items.length === 0 ? (
-        <EmptyState icon="📌" title="No reservations here"
+        <EmptyState icon="bookmark" title="No reservations here"
           hint={admin ? 'New student reservation requests will appear here for approval.' : 'You have no reservations yet. Search the catalogue and reserve a title.'}
           action={!admin && <button className="btn btn-primary btn-sm" onClick={() => go('books')}>Browse books</button>} />
       ) : (
@@ -898,21 +1046,27 @@ function ReservationsPage({ user, notify, go }) {
                 return (
                   <tr key={item.id}>
                     <td><strong>{item.book_title}</strong><span className="cell-sub">{item.author || ''}</span></td>
-                    {admin && <td>{item.user_name || '—'}</td>}
+                    {admin && <td><MemberCell name={item.user_name} /></td>}
                     <td>{fmtDate(item.reservation_date || item.created_at)}</td>
-                    <td>{fmtDate(item.pickup_deadline)}</td>
+                    <td>{fmtDate(item.pickup_deadline)}
+                      {st === 'APPROVED' && item.pickup_deadline && (
+                        <span className={`cell-sub ${daysUntil(item.pickup_deadline) < 0 ? 'text-danger' : 'text-warn'}`}>
+                          {daysUntil(item.pickup_deadline) < 0 ? 'Pickup window expired' : daysUntil(item.pickup_deadline) === 0 ? 'Collect today' : `Collect within ${daysUntil(item.pickup_deadline)} day(s)`}
+                        </span>
+                      )}
+                    </td>
                     <td><Badge value={item.status} /></td>
                     <td>
                       <div className="row-gap">
                         {admin && st === 'PENDING' && (
                           <>
-                            <button className="btn btn-primary btn-sm" disabled={busyId === item.id} onClick={() => act(item, 'approve')}>✓ Approve</button>
+                            <button className="btn btn-primary btn-sm" disabled={busyId === item.id} onClick={() => act(item, 'approve')}>Approve</button>
                             <button className="btn btn-danger-ghost btn-sm" disabled={busyId === item.id} onClick={() => act(item, 'reject')}>Reject</button>
                           </>
                         )}
                         {admin && st === 'APPROVED' && (
                           <button className="btn btn-primary btn-sm" disabled={busyId === item.id} onClick={() => act(item, 'collect')}>
-                            {busyId === item.id ? 'Issuing…' : '📤 Collect / Issue'}
+                            {busyId === item.id ? 'Issuing…' : 'Collect / Issue'}
                           </button>
                         )}
                         {!admin && ['PENDING', 'APPROVED'].includes(st) && (
@@ -978,16 +1132,16 @@ function FinesPage({ user, notify }) {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>💸 {admin ? 'Overdue fines' : 'My fines'}</h1>
+          <span className="eyebrow">Accounts</span><h1>{admin ? 'Overdue fines' : 'My fines'}</h1>
           <p>Fines are calculated automatically for every day a book is returned after its due date. Return on time and the fine stays ₹0.</p>
         </div>
-        <button className="btn btn-outline" onClick={load}>↻ Refresh</button>
+        <button className="btn btn-outline" onClick={load}>Refresh</button>
       </div>
 
       <div className="stat-grid stat-grid-small">
-        <div className="stat-card"><span className="stat-icon">🧾</span>
+        <div className="stat-card"><span className="stat-icon"><Icon name="receipt" size={20} /></span>
           <div><strong>{fmtMoney(unpaidTotal)}</strong><span>{admin ? 'Unpaid in this view' : 'Your unpaid total'}</span></div></div>
-        <div className="stat-card"><span className="stat-icon">📋</span>
+        <div className="stat-card"><span className="stat-icon"><Icon name="layers" size={20} /></span>
           <div><strong>{items.length}</strong><span>Fine record(s) shown</span></div></div>
       </div>
 
@@ -1002,7 +1156,7 @@ function FinesPage({ user, notify }) {
 
       <ErrorBox message={error} onRetry={load} />
       {loading ? <Spinner label="Loading fines…" /> : items.length === 0 ? (
-        <EmptyState icon="🎉" title="No fines" hint={admin ? 'No fine records match this filter.' : 'You have no fines. Keep returning books before the due date!'} />
+        <EmptyState icon="check" title="No fines" hint={admin ? 'No fine records match this filter.' : 'You have no fines. Keep returning books before the due date!'} />
       ) : (
         <div className="table-wrap panel">
           <table className="table">
@@ -1015,9 +1169,9 @@ function FinesPage({ user, notify }) {
                 return (
                   <tr key={fine.id}>
                     <td><strong>{fine.book_title || `Issue #${fine.issue_id}`}</strong></td>
-                    {admin && <td>{fine.user_name || '—'}</td>}
+                    {admin && <td><MemberCell name={fine.user_name} /></td>}
                     <td>{fine.days_overdue ?? '—'}</td>
-                    <td><strong>{fmtMoney(fine.amount)}</strong></td>
+                    <td><strong className={unpaid ? 'fine-amount-unpaid' : 'fine-amount'}>{fmtMoney(fine.amount)}</strong></td>
                     <td><Badge value={fine.status} /></td>
                     <td>{fmtDate(fine.created_at)}</td>
                     <td>{fmtDate(fine.paid_at)}</td>
@@ -1095,12 +1249,12 @@ function UsersPage({ user, notify }) {
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>👥 Members</h1><p>Students, faculty and librarians registered with the library.</p></div>
-        <button className="btn btn-outline" onClick={load}>↻ Refresh</button>
+        <div><span className="eyebrow">Membership</span><h1>Members</h1><p>Students, faculty and librarians registered with the library.</p></div>
+        <button className="btn btn-outline" onClick={load}>Refresh</button>
       </div>
 
       <div className="toolbar">
-        <input className="search-input" placeholder="🔎 Search name, email or member ID…" value={search}
+        <input className="search-input" placeholder="Search name, email or member ID…" value={search}
           onChange={(e) => setSearch(e.target.value)} aria-label="Search users" />
         <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Filter by role">
           <option value="">All roles</option>
@@ -1113,7 +1267,7 @@ function UsersPage({ user, notify }) {
 
       <ErrorBox message={error} onRetry={load} />
       {loading ? <Spinner label="Loading members…" /> : items.length === 0 ? (
-        <EmptyState icon="👥" title="No members found" hint="Try a different search or role filter." />
+        <EmptyState icon="users" title="No members found" hint="Try a different search or role filter." />
       ) : (
         <div className="table-wrap panel">
           <table className="table">
@@ -1126,8 +1280,7 @@ function UsersPage({ user, notify }) {
                 const self = u.id === user.id;
                 return (
                   <tr key={u.id}>
-                    <td><strong>{u.name}</strong>{self && <span className="muted"> (you)</span>}
-                      <span className="cell-sub">{u.email}</span></td>
+                    <td><MemberCell name={`${u.name}${self ? ' (you)' : ''}`} sub={u.email} /></td>
                     <td>
                       <select className="select-sm" value={u.role} disabled={busyId === u.id || self}
                         aria-label={`Role for ${u.name}`}
@@ -1210,15 +1363,15 @@ function ReportsPage({ notify }) {
 
   const s = state.summary || {};
   const cards = [
-    ['📚', 'Total books', pick(s, ['total_books', 'totalBooks', 'books'], '—')],
-    ['📖', 'Total copies', pick(s, ['total_copies', 'totalCopies'], '—')],
-    ['✅', 'Available copies', pick(s, ['available_copies', 'availableCopies'], '—')],
-    ['👥', 'Members', pick(s, ['total_users', 'totalUsers', 'users'], '—')],
-    ['🔁', 'Active issues', pick(s, ['active_issues', 'activeIssues', 'issued_books', 'issuedBooks'], '—')],
-    ['⏰', 'Overdue now', pick(s, ['overdue_books', 'overdueBooks', 'overdue_count', 'overdue'], state.overdue.length)],
-    ['📌', 'Pending reservations', pick(s, ['pending_reservations', 'pendingReservations'], '—')],
-    ['💸', 'Unpaid fines', (() => { const v = pick(s, ['unpaid_fines', 'unpaidFines', 'total_unpaid_fine'], null); return v === null ? '—' : fmtMoney(v); })()],
-    ['💰', 'Fines collected', (() => { const v = pick(s, ['collected_fines', 'collectedFines', 'paid_fines', 'total_collected'], null); return v === null ? '—' : fmtMoney(v); })()]
+    ['books', 'Total books', pick(s, ['total_books', 'totalBooks', 'books'], '—')],
+    ['layers', 'Total copies', pick(s, ['total_copies', 'totalCopies'], '—')],
+    ['check', 'Available copies', pick(s, ['available_copies', 'availableCopies'], '—')],
+    ['users', 'Members', pick(s, ['total_users', 'totalUsers', 'users'], '—')],
+    ['refresh', 'Active issues', pick(s, ['active_issues', 'activeIssues', 'issued_books', 'issuedBooks'], '—')],
+    ['clock', 'Overdue now', pick(s, ['overdue_books', 'overdueBooks', 'overdue_count', 'overdue'], state.overdue.length)],
+    ['bookmark', 'Pending reservations', pick(s, ['pending_reservations', 'pendingReservations'], '—')],
+    ['wallet', 'Unpaid fines', (() => { const v = pick(s, ['unpaid_fines', 'unpaidFines', 'total_unpaid_fine'], null); return v === null ? '—' : fmtMoney(v); })()],
+    ['receipt', 'Fines collected', (() => { const v = pick(s, ['collected_fines', 'collectedFines', 'paid_fines', 'total_collected'], null); return v === null ? '—' : fmtMoney(v); })()]
   ];
 
   function exportOverdue() {
@@ -1240,10 +1393,10 @@ function ReportsPage({ notify }) {
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>📊 Library reports</h1><p>Collection summary, overdue books and the most-borrowed titles.</p></div>
+        <div><span className="eyebrow">Insights</span><h1>Library reports</h1><p>Collection summary, overdue books and the most-borrowed titles.</p></div>
         <div className="row-gap">
-          <button className="btn btn-outline" onClick={load}>↻ Refresh</button>
-          <button className="btn btn-primary" onClick={exportOverdue}>⬇ Export overdue CSV</button>
+          <button className="btn btn-outline" onClick={load}>Refresh</button>
+          <button className="btn btn-primary" onClick={exportOverdue}>Export overdue CSV</button>
         </div>
       </div>
 
@@ -1251,16 +1404,16 @@ function ReportsPage({ notify }) {
 
       <div className="stat-grid">
         {cards.map(([icon, label, value]) => (
-          <div key={label} className="stat-card"><span className="stat-icon">{icon}</span>
+          <div key={label} className="stat-card"><span className="stat-icon"><Icon name={icon} size={20} /></span>
             <div><strong>{value}</strong><span>{label}</span></div></div>
         ))}
       </div>
 
       <div className="two-col two-col-wide">
         <section className="panel">
-          <div className="panel-head"><h2>⏰ Overdue books ({state.overdue.length})</h2></div>
+          <div className="panel-head"><h2 className="panel-title-icon"><Icon name="clock" size={19} /> Overdue books ({state.overdue.length})</h2></div>
           {state.overdue.length === 0
-            ? <EmptyState icon="🎉" title="Nothing is overdue" hint="Every issued book is still within its due date." />
+            ? <EmptyState icon="check" title="Nothing is overdue" hint="Every issued book is still within its due date." />
             : (
               <div className="table-wrap">
                 <table className="table">
@@ -1269,7 +1422,7 @@ function ReportsPage({ notify }) {
                     {state.overdue.map((i, idx) => (
                       <tr key={i.id || idx}>
                         <td><strong>{i.book_title || i.title}</strong><span className="cell-sub">{i.author || ''}</span></td>
-                        <td>{i.user_name || '—'}<span className="cell-sub">{i.user_email || ''}</span></td>
+                        <td><MemberCell name={i.user_name} sub={i.user_email} /></td>
                         <td>{fmtDate(i.due_date)}</td>
                         <td className="text-danger"><strong>{i.days_overdue ?? Math.abs(daysUntil(i.due_date) || 0)}</strong></td>
                         <td>{fmtMoney(i.fine_amount ?? i.amount ?? 0)}</td>
@@ -1282,18 +1435,27 @@ function ReportsPage({ notify }) {
         </section>
 
         <section className="panel">
-          <div className="panel-head"><h2>🔥 Most popular books</h2></div>
+          <div className="panel-head"><h2 className="panel-title-icon"><Icon name="flame" size={19} /> Most popular books</h2></div>
           {state.popular.length === 0
-            ? <EmptyState icon="🌱" title="No borrowing data yet" hint="Popular titles appear once books are issued." />
+            ? <EmptyState icon="chart" title="No borrowing data yet" hint="Popular titles appear once books are issued." />
             : (
-              <ol className="mini-list ranked">
-                {state.popular.map((b, idx) => (
-                  <li key={b.id || b.book_id || idx}>
-                    <span className="rank">{idx + 1}</span>
-                    <div><strong>{b.title || b.book_title}</strong><span>{b.author || ''}{b.category_name ? ` · ${b.category_name}` : ''}</span></div>
-                    <span className="muted">{pick(b, ['issue_count', 'times_issued', 'borrow_count', 'count', 'total_issues'], '—')} issues</span>
-                  </li>
-                ))}
+              <ol className="popular-list">
+                {state.popular.map((b, idx) => {
+                  const count = Number(pick(b, ['issue_count', 'times_issued', 'borrow_count', 'count', 'total_issues'], 0)) || 0;
+                  const max = Math.max(1, ...state.popular.map((x) => Number(pick(x, ['issue_count', 'times_issued', 'borrow_count', 'count', 'total_issues'], 0)) || 0));
+                  return (
+                    <li key={b.id || b.book_id || idx}>
+                      <span className="rank">{idx + 1}</span>
+                      <BookCover book={b} small />
+                      <div className="popular-meta">
+                        <strong>{b.title || b.book_title}</strong>
+                        <span>{b.author || ''}{b.category_name ? ` · ${b.category_name}` : ''}</span>
+                        <span className="bar"><span style={{ width: `${Math.round((count / max) * 100)}%` }} /></span>
+                      </div>
+                      <span className="popular-count">{count}<small>issues</small></span>
+                    </li>
+                  );
+                })}
               </ol>
             )}
         </section>
@@ -1342,11 +1504,15 @@ function ProfilePage({ user, notify, onUserChange }) {
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>👤 My profile</h1><p>Your library membership details.</p></div>
+        <div><span className="eyebrow">Membership</span><h1>My profile</h1><p>Your library membership details.</p></div>
       </div>
 
+      <section className="profile-banner" style={{ backgroundImage: `url(${LIBRARY_PHOTO})` }} aria-hidden="true">
+        <span className="profile-banner-shade" />
+        <span className="profile-banner-tag">Athenaeum membership card</span>
+      </section>
       <section className="panel profile-head">
-        <div className="avatar">{(user.name || '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</div>
+        <div className="avatar">{initials(user.name)}</div>
         <div>
           <h2>{user.name}</h2>
           <p className="muted">{user.email}</p>
@@ -1408,14 +1574,14 @@ function ProfilePage({ user, notify, onUserChange }) {
 
 /* ---------------- App shell ---------------- */
 const NAV = [
-  { key: 'dashboard', label: 'Dashboard', icon: '🏠' },
-  { key: 'books', label: 'Books', icon: '📚' },
-  { key: 'issues', label: 'My Books', adminLabel: 'Issues & Returns', icon: '🔁' },
-  { key: 'reservations', label: 'Reservations', icon: '📌' },
-  { key: 'fines', label: 'Fines', icon: '💸' },
-  { key: 'users', label: 'Members', icon: '👥', adminOnly: true },
-  { key: 'reports', label: 'Reports', icon: '📊', adminOnly: true },
-  { key: 'profile', label: 'Profile', icon: '👤' }
+  { key: 'dashboard', label: 'Dashboard', icon: 'home', section: 'Overview' },
+  { key: 'books', label: 'Catalogue', icon: 'books', section: 'Library' },
+  { key: 'issues', label: 'My Books', adminLabel: 'Issues & Returns', icon: 'refresh', section: 'Library' },
+  { key: 'reservations', label: 'Reservations', icon: 'bookmark', section: 'Library' },
+  { key: 'fines', label: 'Fines', icon: 'wallet', section: 'Library' },
+  { key: 'users', label: 'Members', icon: 'users', adminOnly: true, section: 'Administration' },
+  { key: 'reports', label: 'Reports', icon: 'chart', adminOnly: true, section: 'Administration' },
+  { key: 'profile', label: 'Profile', icon: 'user', section: 'Account' }
 ];
 
 export default function App() {
@@ -1472,37 +1638,55 @@ export default function App() {
     <div className="shell">
       <Toasts toasts={toasts} />
       <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
-        <div className="brand"><span className="brand-mark">📖</span> LibraManage</div>
+        <Logo light />
         <nav className="side-nav">
-          {navItems.map((item) => (
-            <button key={item.key} className={activeView === item.key ? 'side-link active' : 'side-link'}
-              onClick={() => go(item.key)}>
-              <span aria-hidden="true">{item.icon}</span>
-              {admin && item.adminLabel ? item.adminLabel : item.label}
-            </button>
+          {navItems.map((item, idx) => (
+            <React.Fragment key={item.key}>
+              {(idx === 0 || navItems[idx - 1].section !== item.section) && (
+                <span className="side-section">{item.section}</span>
+              )}
+              <button className={activeView === item.key ? 'side-link active' : 'side-link'}
+                onClick={() => go(item.key)}>
+                <Icon name={item.icon} size={18} />
+                {admin && item.adminLabel ? item.adminLabel : item.label}
+                {activeView === item.key && <span className="side-dot" />}
+              </button>
+            </React.Fragment>
           ))}
         </nav>
-        <div className="side-user">
-          <div className="avatar avatar-sm">{(user.name || '?').slice(0, 1).toUpperCase()}</div>
-          <div className="side-user-meta">
-            <strong>{user.name}</strong>
-            <span>{user.role} · {user.email}</span>
+        <div className="side-card">
+          <div className="side-user">
+            <div className="avatar avatar-sm">{initials(user.name)}</div>
+            <div className="side-user-meta">
+              <strong>{user.name}</strong>
+              <span>{user.email}</span>
+            </div>
+          </div>
+          <div className="side-user-foot">
+            <Badge value={user.role} />
+            <button className="logout-btn" onClick={logout}><Icon name="logout" size={15} /> Log out</button>
           </div>
         </div>
-        <button className="btn btn-outline btn-block" onClick={logout}>Log out</button>
       </aside>
       {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
 
       <div className="main">
         <header className="topbar">
-          <button className="icon-btn menu-btn" onClick={() => setMenuOpen(true)} aria-label="Open menu">☰</button>
+          <button className="icon-btn menu-btn" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu" size={19} /></button>
           <span className="topbar-title">
-            {navItems.find((n) => n.key === activeView)?.icon}{' '}
             {admin && navItems.find((n) => n.key === activeView)?.adminLabel
               ? navItems.find((n) => n.key === activeView).adminLabel
               : navItems.find((n) => n.key === activeView)?.label}
           </span>
-          <span className="topbar-user"><Badge value={user.role} /> {user.name}</span>
+          <button className="topbar-search" onClick={() => go('books')}>
+            <Icon name="search" size={16} /> Search title, author or ISBN…
+            <kbd>Catalogue</kbd>
+          </button>
+          <span className="topbar-date">{new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+          <button className="topbar-user" onClick={() => go('profile')} aria-label="Open profile">
+            <span className="avatar avatar-xs">{initials(user.name)}</span>
+            <span className="topbar-user-meta"><strong>{user.name}</strong><small>{user.role}</small></span>
+          </button>
         </header>
         <main className="content">
           {activeView === 'dashboard' && <DashboardPage user={user} notify={notify} go={go} />}
@@ -1514,7 +1698,7 @@ export default function App() {
           {activeView === 'reports' && admin && <ReportsPage notify={notify} />}
           {activeView === 'profile' && <ProfilePage user={user} notify={notify} onUserChange={setUser} />}
         </main>
-        <footer className="app-foot">LibraManage · Digital Library Management · Capstone Project</footer>
+        <footer className="app-foot">Athenaeum · University Digital Library · Auth · Books · Issues · Reservations · Fines · Reports</footer>
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ export function Badge({ value }) {
   else if (['OVERDUE', 'UNPAID', 'REJECTED', 'INACTIVE', 'CANCELLED', 'CANCELED'].includes(key)) tone = 'red';
   else if (['WAIVED', 'ADMIN', 'FACULTY'].includes(key)) tone = 'violet';
   else if (['STUDENT'].includes(key)) tone = 'blue';
-  return <span className={`badge badge-${tone}`}>{label}</span>;
+  return <span className={`badge badge-${tone}`}><span className="badge-dot" />{label}</span>;
 }
 
 export function Spinner({ label = 'Loading…' }) {
@@ -43,10 +43,14 @@ export function Spinner({ label = 'Loading…' }) {
   );
 }
 
-export function EmptyState({ icon = '📚', title, hint, action }) {
+export function EmptyState({ icon = 'book', title, hint, action }) {
   return (
     <div className="state-box">
-      <div className="state-icon" aria-hidden="true">{icon}</div>
+      <div className="state-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
+        </svg>
+      </div>
       <h3>{title}</h3>
       {hint && <p>{hint}</p>}
       {action}
