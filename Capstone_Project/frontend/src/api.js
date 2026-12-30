@@ -1,4 +1,6 @@
-export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+// In dev, call relative /api so Vite proxies to the gateway on :4000
+// (no CORS / localhost mismatch). Override with VITE_API_URL if needed.
+export const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'http://localhost:4000/api');
 
 export function getToken() {
   return localStorage.getItem('library_token');
